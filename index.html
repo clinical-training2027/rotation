@@ -1,22 +1,739 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0b4152">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="التدريب السريري">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230b4152'/%3E%3Cstop offset='1' stop-color='%230891b2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M12 34h10l5-14 8 26 6-16 4 4h7' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <title>بوابة تنسيق التدريب السريري | Clinical Training Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظم التدريب السريري الشخصي (نسخة تجريبية آمنة)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #e6f4f1;
+      --danger: #b91c1c;
+      --warn: #b45309;
+      --border: #e5e7eb;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .container { max-width: 1050px; margin: 0 auto; padding: 16px; }
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 16px; position: sticky; top: 0; z-index: 10;
+    }
+    .header-inner { max-width: 1050px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .brand h1 { margin: 0; font-size: 1.15rem; color: var(--primary); }
+    .brand small { color: var(--muted); font-size: 0.82rem; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: var(--primary-soft); color: var(--primary); }
+    .badge-warn { background: #fef3c7; color: var(--warn); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .lock-screen { max-width: 520px; margin: 40px auto; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 10px 16px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--card); color: var(--text); cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; text-align: center; }
+    .stat-num { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+    .stat-label { color: var(--muted); font-size: 0.85rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.92rem; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 60px; resize: vertical; }
+    .btn {
+      padding: 9px 16px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; background: var(--primary); color: #fff;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .btn-secondary:hover { background: #d1d5db; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 680px; }
+    th, td { text-align: right; padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: #f9fafb; color: var(--muted); font-weight: 700; }
+    .hidden { display: none !important; }
+    .msg { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 0.88rem; }
+    .msg-ok { background: var(--primary-soft); color: var(--primary); }
+    .msg-err { background: #fee2e2; color: var(--danger); }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .notice { background: #eff6ff; color: #1e40af; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; margin-bottom: 12px; }
+    .row-actions { display: flex; gap: 6px; }
+  </style>
 </head>
 <body>
-  <div id="app"></div>
-  <div id="tst"></div>
-  <script src="app.js?v=7"></script>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>منظم التدريب السريري الشخصي</h1>
+        <small>أداة مساعدة شخصية — أسماء فقط دون بيانات شخصية حساسة</small>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <span id="modeBadge" class="badge badge-warn">مقفل</span>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm hidden" type="button">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="alertBox" class="msg hidden"></div>
+
+    <!-- شاشة الدخول الإلزامية -->
+    <section id="authSection" class="card lock-screen">
+      <h2 style="margin-top:0; font-size:1.15rem;">الدخول المحمي</h2>
+      <div class="notice">
+        لأمان بياناتك: لا يُسمح بالوصول دون إدخال مفتاح الأمان الخاص بك. المفتاح لا يُحفظ في الكود أو في Git، ويُمسح تلقائياً عند إغلاق المتصفح.
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="webAppUrl">رابط Google Apps Script (Web App URL)</label>
+        <input id="webAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="apiKeyInput">مفتاح الأمان (API_KEY)</label>
+        <input id="apiKeyInput" type="password" placeholder="أدخل مفتاح الأمان الذي ضبطته في Script Properties" dir="ltr" />
+      </div>
+      <div class="actions">
+        <button id="connectBtn" class="btn" type="button">دخول والاتصال بـ Google Sheets</button>
+        <button id="demoBtn" class="btn btn-secondary" type="button">تجربة ببيانات وهمية محلية</button>
+      </div>
+      <p class="muted" style="margin-bottom:0; margin-top:12px;">
+        ملاحظة: وضع التجربة المحلي لا يتصل بأي سيرفر ولا يحفظ أي بيانات حقيقية.
+      </p>
+    </section>
+
+    <!-- التطبيق الرئيسي -->
+    <main id="appSection" class="hidden">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="traineesTab" type="button">المتدربون</button>
+        <button class="tab-btn" data-tab="scheduleTab" type="button">الجداول والمواعيد</button>
+        <button class="tab-btn" data-tab="attendanceTab" type="button">الحضور والغياب</button>
+        <button class="tab-btn" data-tab="settingsTab" type="button">النسخ الاحتياطي والإعدادات</button>
+      </nav>
+
+      <!-- تبويب المتدربون -->
+      <section id="traineesTab">
+        <div class="stats" id="statsGrid"></div>
+
+        <div class="card">
+          <h3 id="traineeFormTitle" style="margin-top:0;">إضافة متدرب جديد (اسم فقط دون بيانات شخصية)</h3>
+          <form id="traineeForm">
+            <input type="hidden" id="tId" />
+            <div class="grid">
+              <div>
+                <label for="tName">اسم المتدرب *</label>
+                <input id="tName" required placeholder="مثال: متدرب تجريبي 5" />
+              </div>
+              <div>
+                <label for="tDept">القسم</label>
+                <select id="tDept">
+                  <option value="الباطنة">الباطنة</option>
+                  <option value="الجراحة">الجراحة</option>
+                  <option value="الأطفال">الأطفال</option>
+                  <option value="النساء والولادة">النساء والولادة</option>
+                  <option value="قسم آخر">قسم آخر</option>
+                </select>
+              </div>
+              <div>
+                <label for="tSupervisor">المشرف</label>
+                <input id="tSupervisor" placeholder="مثال: د. مشرف تجريبي أ" />
+              </div>
+              <div>
+                <label for="tPeriod">فترة التدريب</label>
+                <input id="tPeriod" placeholder="مثال: الفترة الأولى" />
+              </div>
+              <div>
+                <label for="tStart">تاريخ البداية</label>
+                <input id="tStart" type="date" />
+              </div>
+              <div>
+                <label for="tEnd">تاريخ النهاية</label>
+                <input id="tEnd" type="date" />
+              </div>
+              <div>
+                <label for="tStatus">الحالة</label>
+                <select id="tStatus">
+                  <option value="قيد التدريب">قيد التدريب</option>
+                  <option value="قادم">قادم</option>
+                  <option value="مكتمل">مكتمل</option>
+                  <option value="متوقف">متوقف</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label for="tNotes">ملاحظات عامة</label>
+              <textarea id="tNotes" placeholder="ملاحظة تنظيمية فقط (تجنب كتابة أي أرقام هوية أو جوال)"></textarea>
+            </div>
+            <div class="actions">
+              <button class="btn" type="submit" id="traineeSubmitBtn">حفظ المتدرب</button>
+              <button class="btn btn-secondary hidden" type="button" id="cancelEditTraineeBtn">إلغاء التعديل</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="grid" style="margin-bottom:12px;">
+            <div>
+              <label for="searchName">بحث باسم المتدرب</label>
+              <input id="searchName" placeholder="اكتب الاسم للبحث..." />
+            </div>
+            <div>
+              <label for="filterDept">تصفية بالقسم</label>
+              <select id="filterDept"><option value="">الكل</option></select>
+            </div>
+            <div>
+              <label for="filterSupervisor">تصفية بالمشرف</label>
+              <select id="filterSupervisor"><option value="">الكل</option></select>
+            </div>
+            <div>
+              <label for="filterStatus">تصفية بالحالة</label>
+              <select id="filterStatus">
+                <option value="">الكل</option>
+                <option value="قيد التدريب">قيد التدريب</option>
+                <option value="قادم">قادم</option>
+                <option value="مكتمل">مكتمل</option>
+                <option value="متوقف">متوقف</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th><th>القسم</th><th>المشرف</th><th>الفترة</th>
+                  <th>البداية</th><th>النهاية</th><th>الحالة</th><th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="traineesTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب الجداول -->
+      <section id="scheduleTab" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0;">إضافة موعد أو جلسة تدريبية</h3>
+          <form id="scheduleForm">
+            <div class="grid">
+              <div><label for="sTitle">عنوان الجلسة *</label><input id="sTitle" required placeholder="مثال: مناقشة حالة" /></div>
+              <div>
+                <label for="sDept">القسم</label>
+                <select id="sDept">
+                  <option value="الباطنة">الباطنة</option>
+                  <option value="الجراحة">الجراحة</option>
+                  <option value="الأطفال">الأطفال</option>
+                  <option value="النساء والولادة">النساء والولادة</option>
+                  <option value="عام">عام</option>
+                </select>
+              </div>
+              <div><label for="sSupervisor">المشرف</label><input id="sSupervisor" placeholder="اسم المشرف" /></div>
+              <div><label for="sDate">التاريخ</label><input id="sDate" type="date" /></div>
+              <div><label for="sStart">من الساعة</label><input id="sStart" type="time" /></div>
+              <div><label for="sEnd">إلى الساعة</label><input id="sEnd" type="time" /></div>
+            </div>
+            <div style="margin-top:10px;">
+              <label for="sNotes">ملاحظات</label>
+              <textarea id="sNotes"></textarea>
+            </div>
+            <div class="actions"><button class="btn" type="submit">حفظ الموعد</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">المواعيد المسجلة</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>العنوان</th><th>القسم</th><th>المشرف</th><th>التاريخ</th><th>الوقت</th><th>ملاحظات</th><th>حذف</th></tr>
+              </thead>
+              <tbody id="scheduleTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب الحضور -->
+      <section id="attendanceTab" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0;">تسجيل الحضور والغياب والملاحظات</h3>
+          <form id="attendanceForm">
+            <div class="grid">
+              <div><label for="aDate">التاريخ *</label><input id="aDate" type="date" required /></div>
+              <div><label for="aTrainee">اختر المتدرب *</label><select id="aTrainee" required></select></div>
+              <div>
+                <label for="aStatus">الحالة</label>
+                <select id="aStatus">
+                  <option value="حاضر">حاضر</option>
+                  <option value="غائب">غائب</option>
+                  <option value="متأخر">متأخر</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label for="aNotes">ملاحظة</label>
+              <textarea id="aNotes" placeholder="سبب الغياب أو أي ملاحظة"></textarea>
+            </div>
+            <div class="actions"><button class="btn" type="submit">حفظ سجل الحضور</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">سجل الحضور والغياب</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>التاريخ</th><th>المتدرب</th><th>القسم</th><th>المشرف</th><th>الحالة</th><th>ملاحظات</th><th>حذف</th></tr>
+              </thead>
+              <tbody id="attendanceTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب الإعدادات والنسخ الاحتياطي -->
+      <section id="settingsTab" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0;">النسخ الاحتياطي الخاص</h3>
+          <p class="muted">
+            تُحفظ النسخة الاحتياطية كملف خاص داخل مجلدك في Google Drive دون إنشاء أي رابط مشاركة عام.
+          </p>
+          <div class="actions">
+            <button id="backupBtn" class="btn" type="button">إنشاء نسخة احتياطية خاصة في Drive</button>
+            <button id="refreshBtn" class="btn btn-secondary" type="button">تحديث البيانات الآن</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      demoMode: false,
+      webAppUrl: "",
+      apiKey: "",
+      Trainees: [],
+      Schedule: [],
+      Attendance: []
+    };
+
+    const DEMO_DATA = {
+      Trainees: [
+        { id: "T-1", name: "متدرب تجريبي 1", department: "الباطنة", supervisor: "د. مشرف تجريبي أ", period: "الفترة الأولى", startDate: "2027-01-10", endDate: "2027-02-04", status: "قيد التدريب", notes: "مثال تجريبي" },
+        { id: "T-2", name: "متدرب تجريبي 2", department: "الجراحة", supervisor: "د. مشرف تجريبي ب", period: "الفترة الأولى", startDate: "2027-01-10", endDate: "2027-02-04", status: "قيد التدريب", notes: "" },
+        { id: "T-3", name: "متدرب تجريبي 3", department: "الأطفال", supervisor: "د. مشرف تجريبي ج", period: "الفترة الثانية", startDate: "2027-02-07", endDate: "2027-03-04", status: "قادم", notes: "" },
+        { id: "T-4", name: "متدرب تجريبي 4", department: "النساء والولادة", supervisor: "د. مشرف تجريبي د", period: "الفترة السابقة", startDate: "2026-12-01", endDate: "2026-12-26", status: "مكتمل", notes: "" }
+      ],
+      Schedule: [
+        { id: "S-1", title: "مناقشة حالة تجريبية", department: "الباطنة", supervisor: "د. مشرف تجريبي أ", date: "2027-01-12", startTime: "09:00", endTime: "10:30", notes: "جلسة تجريبية" }
+      ],
+      Attendance: [
+        { id: "A-1", date: "2027-01-10", traineeId: "T-1", traineeName: "متدرب تجريبي 1", department: "الباطنة", supervisor: "د. مشرف تجريبي أ", status: "حاضر", notes: "" }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showAlert(text, isError = false) {
+      const box = $("alertBox");
+      box.textContent = text;
+      box.className = "msg " + (isError ? "msg-err" : "msg-ok");
+      box.classList.remove("hidden");
+      setTimeout(() => box.classList.add("hidden"), 5000);
+    }
+
+    function esc(str) {
+      const d = document.createElement("div");
+      d.textContent = str == null ? "" : String(str);
+      return d.innerHTML;
+    }
+
+    async function apiCall(action, extra = {}) {
+      if (state.demoMode) {
+        return handleDemoAction(action, extra);
+      }
+      const res = await fetch(state.webAppUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ apiKey: state.apiKey, action, ...extra })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "فشل الاتصال بالسيرفر.");
+      return json;
+    }
+
+    function handleDemoAction(action, extra) {
+      if (action === "getAll") {
+        return { ok: true, data: { Trainees: state.Trainees, Schedule: state.Schedule, Attendance: state.Attendance } };
+      }
+      if (action === "saveTrainee") {
+        const d = { ...extra.data, id: extra.data.id || "T-" + Date.now() };
+        const idx = state.Trainees.findIndex(x => x.id === d.id);
+        if (idx >= 0) state.Trainees[idx] = d; else state.Trainees.push(d);
+        return { ok: true, data: d };
+      }
+      if (action === "deleteTrainee") {
+        state.Trainees = state.Trainees.filter(x => x.id !== extra.id);
+        return { ok: true };
+      }
+      if (action === "saveSchedule") {
+        const d = { ...extra.data, id: extra.data.id || "S-" + Date.now() };
+        state.Schedule.push(d);
+        return { ok: true, data: d };
+      }
+      if (action === "deleteSchedule") {
+        state.Schedule = state.Schedule.filter(x => x.id !== extra.id);
+        return { ok: true };
+      }
+      if (action === "saveAttendance") {
+        const d = { ...extra.data, id: extra.data.id || "A-" + Date.now() };
+        state.Attendance.push(d);
+        return { ok: true, data: d };
+      }
+      if (action === "deleteAttendance") {
+        state.Attendance = state.Attendance.filter(x => x.id !== extra.id);
+        return { ok: true };
+      }
+      if (action === "createPrivateBackup") {
+        return { ok: true, message: "وضع التجربة المحلي: فعّل الاتصال بـ Google Sheets لإنشاء نسخة فعلية في Drive." };
+      }
+      return { ok: true };
+    }
+
+    async function loadAll() {
+      const res = await apiCall("getAll");
+      state.Trainees = res.data.Trainees || [];
+      state.Schedule = res.data.Schedule || [];
+      state.Attendance = res.data.Attendance || [];
+      renderAll();
+    }
+
+    function enterApp(isDemo) {
+      state.demoMode = isDemo;
+      $("authSection").classList.add("hidden");
+      $("appSection").classList.remove("hidden");
+      $("logoutBtn").classList.remove("hidden");
+      const badge = $("modeBadge");
+      if (isDemo) {
+        badge.textContent = "وضع تجريبي محلي";
+        badge.className = "badge badge-warn";
+      } else {
+        badge.textContent = "متصل بحماية";
+        badge.className = "badge";
+      }
+      if (!$("aDate").value) $("aDate").value = new Date().toISOString().slice(0, 10);
+      renderAll();
+    }
+
+    function renderAll() {
+      renderStats();
+      renderFilters();
+      renderTrainees();
+      renderSchedule();
+      renderAttendance();
+    }
+
+    function renderStats() {
+      const total = state.Trainees.length;
+      const active = state.Trainees.filter(t => t.status === "قيد التدريب").length;
+      const upcoming = state.Trainees.filter(t => t.status === "قادم").length;
+      const done = state.Trainees.filter(t => t.status === "مكتمل").length;
+      $("statsGrid").innerHTML = `
+        <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">إجمالي المتدربين</div></div>
+        <div class="stat-box"><div class="stat-num">${active}</div><div class="stat-label">قيد التدريب</div></div>
+        <div class="stat-box"><div class="stat-num">${upcoming}</div><div class="stat-label">قادم</div></div>
+        <div class="stat-box"><div class="stat-num">${done}</div><div class="stat-label">مكتمل</div></div>
+      `;
+    }
+
+    function renderFilters() {
+      const depts = [...new Set(state.Trainees.map(t => t.department).filter(Boolean))];
+      const sups = [...new Set(state.Trainees.map(t => t.supervisor).filter(Boolean))];
+      const prevDept = $("filterDept").value;
+      const prevSup = $("filterSupervisor").value;
+
+      $("filterDept").innerHTML = `<option value="">الكل</option>` + depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+      $("filterSupervisor").innerHTML = `<option value="">الكل</option>` + sups.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      $("filterDept").value = prevDept;
+      $("filterSupervisor").value = prevSup;
+
+      $("aTrainee").innerHTML = state.Trainees.length
+        ? state.Trainees.map(t => `<option value="${esc(t.id)}">${esc(t.name)} — ${esc(t.department)}</option>`).join("")
+        : `<option value="">لا يوجد متدربون</option>`;
+    }
+
+    function renderTrainees() {
+      const q = $("searchName").value.trim().toLowerCase();
+      const dept = $("filterDept").value;
+      const sup = $("filterSupervisor").value;
+      const st = $("filterStatus").value;
+
+      const list = state.Trainees.filter(t => {
+        if (q && !String(t.name || "").toLowerCase().includes(q)) return false;
+        if (dept && t.department !== dept) return false;
+        if (sup && t.supervisor !== sup) return false;
+        if (st && t.status !== st) return false;
+        return true;
+      });
+
+      $("traineesTbody").innerHTML = list.length
+        ? list.map(t => `
+          <tr>
+            <td><strong>${esc(t.name)}</strong>${t.notes ? `<div class="muted">${esc(t.notes)}</div>` : ""}</td>
+            <td>${esc(t.department)}</td>
+            <td>${esc(t.supervisor)}</td>
+            <td>${esc(t.period)}</td>
+            <td>${esc(t.startDate)}</td>
+            <td>${esc(t.endDate)}</td>
+            <td><span class="badge ${t.status === 'متوقف' ? 'badge-danger' : t.status === 'قادم' ? 'badge-warn' : ''}">${esc(t.status)}</span></td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-secondary btn-sm" type="button" onclick="editTrainee('${esc(t.id)}')">تعديل</button>
+                <button class="btn btn-danger btn-sm" type="button" onclick="removeTrainee('${esc(t.id)}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="8" class="muted" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>`;
+    }
+
+    function renderSchedule() {
+      const list = [...state.Schedule].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      $("scheduleTbody").innerHTML = list.length
+        ? list.map(s => `
+          <tr>
+            <td><strong>${esc(s.title)}</strong></td>
+            <td>${esc(s.department)}</td>
+            <td>${esc(s.supervisor)}</td>
+            <td>${esc(s.date)}</td>
+            <td>${esc(s.startTime)} - ${esc(s.endTime)}</td>
+            <td>${esc(s.notes)}</td>
+            <td><button class="btn btn-danger btn-sm" type="button" onclick="removeSchedule('${esc(s.id)}')">حذف</button></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="7" class="muted" style="text-align:center;">لا توجد مواعيد مسجلة.</td></tr>`;
+    }
+
+    function renderAttendance() {
+      const list = [...state.Attendance].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      $("attendanceTbody").innerHTML = list.length
+        ? list.map(a => `
+          <tr>
+            <td>${esc(a.date)}</td>
+            <td><strong>${esc(a.traineeName)}</strong></td>
+            <td>${esc(a.department)}</td>
+            <td>${esc(a.supervisor)}</td>
+            <td><span class="badge ${a.status === 'غائب' ? 'badge-danger' : a.status === 'متأخر' ? 'badge-warn' : ''}">${esc(a.status)}</span></td>
+            <td>${esc(a.notes)}</td>
+            <td><button class="btn btn-danger btn-sm" type="button" onclick="removeAttendance('${esc(a.id)}')">حذف</button></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="7" class="muted" style="text-align:center;">لا توجد سجلات حضور.</td></tr>`;
+    }
+
+    window.editTrainee = function (id) {
+      const t = state.Trainees.find(x => x.id === id);
+      if (!t) return;
+      $("tId").value = t.id;
+      $("tName").value = t.name;
+      $("tDept").value = t.department || "الباطنة";
+      $("tSupervisor").value = t.supervisor || "";
+      $("tPeriod").value = t.period || "";
+      $("tStart").value = t.startDate || "";
+      $("tEnd").value = t.endDate || "";
+      $("tStatus").value = t.status || "قيد التدريب";
+      $("tNotes").value = t.notes || "";
+      $("traineeFormTitle").textContent = "تعديل بيانات المتدرب";
+      $("traineeSubmitBtn").textContent = "حفظ التعديلات";
+      $("cancelEditTraineeBtn").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function resetTraineeForm() {
+      $("traineeForm").reset();
+      $("tId").value = "";
+      $("traineeFormTitle").textContent = "إضافة متدرب جديد (اسم فقط دون بيانات شخصية)";
+      $("traineeSubmitBtn").textContent = "حفظ المتدرب";
+      $("cancelEditTraineeBtn").classList.add("hidden");
+    }
+
+    window.removeTrainee = async function (id) {
+      if (!confirm("هل أنت متأكد من حذف هذا المتدرب؟")) return;
+      try {
+        await apiCall("deleteTrainee", { id });
+        await loadAll();
+        showAlert("تم حذف المتدرب.");
+      } catch (err) { showAlert(err.message, true); }
+    };
+
+    window.removeSchedule = async function (id) {
+      if (!confirm("هل أنت متأكد من حذف هذا الموعد؟")) return;
+      try {
+        await apiCall("deleteSchedule", { id });
+        await loadAll();
+        showAlert("تم حذف الموعد.");
+      } catch (err) { showAlert(err.message, true); }
+    };
+
+    window.removeAttendance = async function (id) {
+      if (!confirm("هل أنت متأكد من حذف سجل الحضور؟")) return;
+      try {
+        await apiCall("deleteAttendance", { id });
+        await loadAll();
+        showAlert("تم حذف سجل الحضور.");
+      } catch (err) { showAlert(err.message, true); }
+    };
+
+    // أحداث التبويبات
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["traineesTab", "scheduleTab", "attendanceTab", "settingsTab"].forEach(id => $(id).classList.add("hidden"));
+        $(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    // الاتصال المحمي
+    $("connectBtn").addEventListener("click", async () => {
+      const url = $("webAppUrl").value.trim();
+      const key = $("apiKeyInput").value.trim();
+      if (!url || !key) {
+        showAlert("أدخل رابط Apps Script ومفتاح الأمان معاً.", true);
+        return;
+      }
+      state.webAppUrl = url;
+      state.apiKey = key;
+      state.demoMode = false;
+      try {
+        await loadAll();
+        sessionStorage.setItem("ct_url", url);
+        sessionStorage.setItem("ct_key", key);
+        enterApp(false);
+        showAlert("تم الاتصال المحمي بنجاح.");
+      } catch (err) {
+        showAlert("فشل الدخول: " + err.message, true);
+      }
+    });
+
+    $("demoBtn").addEventListener("click", () => {
+      state.Trainees = JSON.parse(JSON.stringify(DEMO_DATA.Trainees));
+      state.Schedule = JSON.parse(JSON.stringify(DEMO_DATA.Schedule));
+      state.Attendance = JSON.parse(JSON.stringify(DEMO_DATA.Attendance));
+      enterApp(true);
+      showAlert("أنت الآن في الوضع التجريبي المحلي (بيانات وهمية فقط).");
+    });
+
+    $("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("ct_url");
+      sessionStorage.removeItem("ct_key");
+      state.apiKey = "";
+      state.webAppUrl = "";
+      state.demoMode = false;
+      $("apiKeyInput").value = "";
+      $("appSection").classList.add("hidden");
+      $("logoutBtn").classList.add("hidden");
+      $("authSection").classList.remove("hidden");
+      $("modeBadge").textContent = "مقفل";
+      $("modeBadge").className = "badge badge-warn";
+    });
+
+    $("cancelEditTraineeBtn").addEventListener("click", resetTraineeForm);
+
+    $("traineeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await apiCall("saveTrainee", {
+          data: {
+            id: $("tId").value,
+            name: $("tName").value.trim(),
+            department: $("tDept").value,
+            supervisor: $("tSupervisor").value.trim(),
+            period: $("tPeriod").value.trim(),
+            startDate: $("tStart").value,
+            endDate: $("tEnd").value,
+            status: $("tStatus").value,
+            notes: $("tNotes").value.trim()
+          }
+        });
+        resetTraineeForm();
+        await loadAll();
+        showAlert("تم حفظ بيانات المتدرب.");
+      } catch (err) { showAlert(err.message, true); }
+    });
+
+    $("scheduleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await apiCall("saveSchedule", {
+          data: {
+            title: $("sTitle").value.trim(),
+            department: $("sDept").value,
+            supervisor: $("sSupervisor").value.trim(),
+            date: $("sDate").value,
+            startTime: $("sStart").value,
+            endTime: $("sEnd").value,
+            notes: $("sNotes").value.trim()
+          }
+        });
+        $("scheduleForm").reset();
+        await loadAll();
+        showAlert("تم حفظ الموعد.");
+      } catch (err) { showAlert(err.message, true); }
+    });
+
+    $("attendanceForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const trainee = state.Trainees.find(t => t.id === $("aTrainee").value);
+      if (!trainee) { showAlert("أضف متدرباً أولاً.", true); return; }
+      try {
+        await apiCall("saveAttendance", {
+          data: {
+            date: $("aDate").value,
+            traineeId: trainee.id,
+            traineeName: trainee.name,
+            department: trainee.department,
+            supervisor: trainee.supervisor,
+            status: $("aStatus").value,
+            notes: $("aNotes").value.trim()
+          }
+        });
+        $("aNotes").value = "";
+        await loadAll();
+        showAlert("تم تسجيل الحضور.");
+      } catch (err) { showAlert(err.message, true); }
+    });
+
+    $("backupBtn").addEventListener("click", async () => {
+      try {
+        const res = await apiCall("createPrivateBackup");
+        showAlert(res.message || "تم حفظ النسخة الاحتياطية.");
+      } catch (err) { showAlert(err.message, true); }
+    });
+
+    $("refreshBtn").addEventListener("click", async () => {
+      try {
+        await loadAll();
+        showAlert("تم تحديث البيانات.");
+      } catch (err) { showAlert(err.message, true); }
+    });
+
+    ["searchName", "filterDept", "filterSupervisor", "filterStatus"].forEach(id => {
+      $(id).addEventListener("input", renderTrainees);
+      $(id).addEventListener("change", renderTrainees);
+    });
+  </script>
 </body>
 </html>
